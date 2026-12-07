@@ -1,37 +1,58 @@
 <Query Kind="Statements" />
 
-// string input = "roygbv";
-string input = "vbgyor";
+IEnumerable<(char c, int idx)> map = "roygbv".ToCharArray().Select((c, idx) => (c:c, idx:idx+1));
 
-IEnumerable<(char c, int idx)> map = "roygbv".ToCharArray().Select((c, idx) => (c:c, idx:idx + 1));
 int getIndex(char c) => map.First(ch => ch.c == c).idx;
-char current = 'r';
-long distance = 1;
-foreach(char c in input)
+int calculateDistance(char current, char next) 
 {
-	if(c == current)
+	int toReturn = 0;
+	int currentIndex = getIndex(current);
+	int nextIndex = getIndex(next);
+	
+	if(nextIndex > currentIndex)
 	{
-		distance += 5;
+		toReturn = nextIndex - currentIndex;
+	}
+	else if (nextIndex < currentIndex)
+	{
+		toReturn = (nextIndex + map.Count()) - currentIndex;
 	}
 	else
 	{
-		int currentIndex = getIndex(current);
-		int nextIndex = getIndex(c);
-		
-		$"{current}, {currentIndex}, {c}, {nextIndex}".Dump();
-
-		if(nextIndex > currentIndex)
-		{
-			distance += nextIndex - currentIndex;
-		}
-		else
-		{
-			distance += (nextIndex + 5) - currentIndex;
-		}
-		
-		$"{distance}".Dump();
+		toReturn = map.Count();
 	}
-	current = c;
+
+	return toReturn;
 }
 
-distance.Dump();
+char current = 'r';
+long currentLocation = 1;
+
+/*
+// Part 1
+//string input = "roygbv";
+//string input = "vbgyor";
+//string input = "vvvvvv";
+string input = System.IO.File.ReadAllText(@"C:\Dev\SLP\AOC2026\Day02\input.txt");
+foreach(char c in input)
+{
+	currentLocation += calculateDistance(current, c);
+	current = c;
+}
+*/
+
+// Part 2
+//string input = "rybryb";
+//string input = "vrvbvg";
+//string input = "groovyyoyo";
+//string input = "roygbvroygbvroygbv";
+string input = System.IO.File.ReadAllText(@"C:\Dev\SLP\AOC2026\Day02\input.txt");
+while(input.Length > 0)
+{
+	var item = input.Distinct().Select(c => new { c, distance = calculateDistance(current, c)}).OrderByDescending(x => x.distance).First();
+	currentLocation += item.distance;
+	current = item.c;
+	input = input.Remove(input.IndexOf(item.c), 1);
+}
+
+(currentLocation - 1).Dump();
